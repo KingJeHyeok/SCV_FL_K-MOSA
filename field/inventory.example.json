@@ -1,0 +1,13 @@
+{
+  "server_interface": "enp1s0",
+  "remote_repo": "SCV_FL_K-MOSA",
+  "remote_python": ".venv/bin/python",
+  "domain": 42,
+  "boards": [
+    {"ssh": "board0", "interface": "eth0"},
+    {"ssh": "board1", "interface": "eth0"},
+    {"ssh": "board2", "interface": "eth0"},
+    {"ssh": "board3", "interface": "eth0"},
+    {"ssh": "board4", "interface": "eth0"}
+  ]
+}

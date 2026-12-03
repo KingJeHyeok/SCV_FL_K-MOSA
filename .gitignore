@@ -6,3 +6,7 @@ __pycache__/
 *.pcap
 *.pcapng
 /runs-smoke*/
+/.venv/
+/.local/
+/field/inventory.local.json
+*.npz

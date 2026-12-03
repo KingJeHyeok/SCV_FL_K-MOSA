@@ -1,4 +1,16 @@
-# SCV-FL 모델 배포의 Fast DDS 실측
+# K-MOSA 스위치에서 FedAvg와 SCV-FL 실측
+
+서버 1대와 보드 5대에서 MLP를 실제로 학습하고, 같은 HCRL 샤드로 FedAvg와 SCV-FL의 완료 시간·서버 검증 시간·Macro-F1·양방향 네트워크 바이트를 측정합니다. 같은 실험을 Fast DDS UDP 유니캐스트와 멀티캐스트에서 각각 수행합니다.
+
+**장비를 연결했다면 [실제 학습 현장 가이드](FIELD_GUIDE.md)부터 시작하세요.** 설치와 보드 목록 설정은 한 번만 합니다. 이후 서버에서 한 줄로 네 회차를 실행하고 결과표를 생성합니다.
+
+```sh
+.venv/bin/python field/run.py --hcrl /path/to/hcrldedup_f15.npz --study hcrl-01
+```
+
+HCRL 파일 없이 설치를 확인하려면 `--hcrl …` 대신 `--example --jobs 10`을 사용합니다. [원래 알고리즘과의 대조](LIVE_FIDELITY.md) · [장비 설치](field/INSTALL.md)
+
+## 기존 모델 배포 기록 재생
 
 서버 1대와 유선 이더넷 보드 여러 대에서 **동일한 모델 배포 기록**을 Fast DDS UDPv4 유니캐스트와 멀티캐스트로 각각 재생합니다. 기본 예제는 클라이언트 5대입니다. 학습 데이터 없이 설치와 전달 경로를 시험할 수 있고, 실제 SCV-FL 학습에서 내보낸 배포 기록과 모델 가중치로 교체할 수 있습니다.
 
