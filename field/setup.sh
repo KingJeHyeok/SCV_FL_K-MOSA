@@ -105,6 +105,6 @@ package_dir() {
 dds_config=$(package_dir fastdds '3\.6\.2(\.0)?')
 cdr_config=$(package_dir fastcdr '2\.4\.0')
 "$cmake" -S . -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$prefix" \
-    "-Dfastdds_DIR=$dds_config" "-Dfastcdr_DIR=$cdr_config"
+    -Ufoonathan_memory_DIR "-Dfastdds_DIR=$dds_config" "-Dfastcdr_DIR=$cdr_config"
 "$cmake" --build build --parallel "$jobs"
 printf 'Ready: %s\n       %s\n' "$python" "$repo/build/live_bridge"
