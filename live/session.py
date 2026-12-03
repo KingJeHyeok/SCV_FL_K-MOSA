@@ -472,12 +472,14 @@ def arguments():
     ap.add_argument("--timeout", type=float, default=120)
     ap.add_argument("--ready-timeout", type=float, default=300)
     args = ap.parse_args()
-    if args.clients != 5 or args.buffer_size != 5 or args.jobs <= 0 or args.jobs % 5:
-        ap.error("the learner profile uses 5 clients, buffer size 5, and a positive multiple of 5 jobs")
+    from live.data import B, BOARD_COUNTS
+    batch = args.clients if args.algorithm == "fedavg" else B
+    if args.clients not in BOARD_COUNTS or args.buffer_size != B or args.jobs <= 0 or args.jobs % batch:
+        ap.error("use 1, 4 or 5 clients, SCV-FL buffer 5, and a whole number of rounds or buffers")
     if (args.role == "server" and args.cid != -1) or (
         args.role == "client" and not 0 <= args.cid < args.clients
     ):
-        ap.error("server CID is -1; client CID must be 0..4")
+        ap.error("server CID is -1; client ID must be in the active board range")
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", args.session) or min(args.timeout, args.ready_timeout) <= 0:
         ap.error("invalid session label or timeout")
     if args.iface is not None and (
@@ -500,6 +502,7 @@ def main():
 
             if args.role == "server":
                 learner = Server(args.data / "server.npz", seed=args.seed)
+                require(len(learner.sizes) == args.clients, "server data and active board count differ")
             else:
                 learner = Client(args.data / f"client_{args.cid}.npz", args.cid, seed=args.seed)
             require(learner.seed == args.seed, "shard seed differs from session")

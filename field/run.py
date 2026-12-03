@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Launch the four live, five-board HCRL trials from the server and collect evidence."""
+"""Run the four live learning trials on the selected physical boards."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -53,12 +53,15 @@ class Host:
         return r.stdout
 
 
-def load_hosts(path):
+def load_hosts(path, clients=None):
     cfg = json.loads(path.read_text())
-    if len(cfg["boards"]) != 5:
-        raise ValueError("inventory needs exactly five boards, ordered by client ID 0..4")
+    boards = cfg["boards"]
+    if clients is None:
+        clients = len(boards)
+    if clients not in (1, 4, 5) or not clients <= len(boards) <= 5:
+        raise ValueError("provide enough ordered inventory entries for the selected 1, 4 or 5 boards")
     hosts = [Host(-1, cfg["server_interface"])]
-    for i, b in enumerate(cfg["boards"]):
+    for i, b in enumerate(boards[:clients]):
         if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.@-]*", b["ssh"]):
             raise ValueError("use an SSH host alias or user@hostname")
         hosts.append(
@@ -101,8 +104,8 @@ def collect(host, study, trial, directory):
                 f.write(archive.extractfile(item).read())
 
 
-def result(directory, trial, algorithm, mode, jobs, dataset_id, halted=False):
-    nodes = ["server"] + ["board" + str(i) for i in range(5)]
+def result(directory, trial, algorithm, mode, jobs, dataset_id, halted=False, clients=5):
+    nodes = ["server"] + ["board" + str(i) for i in range(clients)]
     summaries = []
     for node in nodes:
         d = directory / node
@@ -119,7 +122,9 @@ def result(directory, trial, algorithm, mode, jobs, dataset_id, halted=False):
             raise ValueError(f"{node} did not finish cleanly")
         if rec["algorithm"] != algorithm or rec["session"] != trial or rec["mode"] != mode:
             raise ValueError(f"{node} summary does not match this trial")
-        if rec["data_fingerprint"] != dataset_id or rec["seed"] != 53 or rec["buffer_size"] != 5:
+        if (rec["data_fingerprint"], rec["seed"], rec["buffer_size"], rec["clients"]) != (
+            dataset_id, 53, 5, clients
+        ):
             raise ValueError("inconsistent training preset")
         nic = rec["nic_training"]
         for k in ("tx_bytes", "rx_bytes", "tx_dropped", "rx_dropped"):
@@ -129,7 +134,7 @@ def result(directory, trial, algorithm, mode, jobs, dataset_id, halted=False):
     s = summaries[0]
     partial = s.get("partial_buffer_jobs", [])
     trained = s["updates_received"]
-    if halted and (algorithm != "scvfl" or sorted(s["blocked_clients"]) != list(range(5)) or trained >= jobs):
+    if halted and (algorithm != "scvfl" or sorted(s["blocked_clients"]) != list(range(clients)) or trained >= jobs):
         raise ValueError("inconsistent all-clients-blocked halt")
     if (
         s["jobs_planned"] != jobs
@@ -137,7 +142,7 @@ def result(directory, trial, algorithm, mode, jobs, dataset_id, halted=False):
         or (not halted and trained != jobs)
     ):
         raise ValueError("incomplete work budget")
-    proof = verify(directory, trial, algorithm, mode, trained, partial)
+    proof = verify(directory, trial, algorithm, mode, trained, partial, clients=clients)
     if s["updates_accepted"] != proof["accepted"]:
         raise ValueError("accepted update count differs from the event log")
     nics = [r["nic_training"] for r in summaries]
@@ -150,6 +155,8 @@ def result(directory, trial, algorithm, mode, jobs, dataset_id, halted=False):
         raise ValueError("invalid final metrics")
     return dict(
         trial=trial,
+        clients=clients,
+        dataset_id=dataset_id,
         algorithm=algorithm,
         dds=mode,
         status="all_clients_blocked" if halted else "completed",
@@ -186,7 +193,7 @@ def reports(out, rows):
         writer.writeheader()
         writer.writerows(rows)
     lines = [
-        "# Five-board live learning measurements",
+        f"# Live learning measurements ({rows[0]['clients']} boards)",
         "",
         "Trial-level results. Bytes cover the measured interface window. Timing is server monotonic wall time.",
         "",
@@ -213,8 +220,11 @@ def reports(out, rows):
 def run(args, hosts, domain):
     if not re.fullmatch(r"[a-zA-Z0-9_-]{1,32}", args.study) or not 1 <= args.repeat <= 99:
         raise ValueError("use a unique study label of 1..32 letters/digits/_/- and 1..99 repetitions")
-    if not 0 <= domain <= 230 or args.jobs <= 0 or args.jobs % 5 or args.minutes <= 0:
-        raise ValueError("invalid domain, timeout, or work budget (positive multiple of five)")
+    clients = len(hosts) - 1
+    if args.jobs is None:
+        args.jobs = 160 if clients == 4 else 150
+    if not 0 <= domain <= 230 or args.jobs <= 0 or args.jobs % 5 or args.jobs % clients or args.minutes <= 0:
+        raise ValueError(f"check domain and timeout; jobs must be positive and divisible by 5 and {clients}")
     out = (ROOT / "runs" / args.study).resolve()
     out.parent.mkdir(exist_ok=True)
     out.mkdir()
@@ -229,12 +239,13 @@ def run(args, hosts, domain):
         if len({p["torch"].split("+")[0] for p in pre}) != 1:
             raise ValueError("hosts differ in PyTorch version")
         for key in ("machine_id_hash", "ip"):
-            if len({p[key] for p in pre}) != 6:
+            if len({p[key] for p in pre}) != len(hosts):
                 raise ValueError("duplicate " + key + " in inventory")
         split = out / "input"
         source = ["--example"] if args.example else ["--source", str(args.hcrl.resolve())]
         subprocess.run(
-            [sys.executable, "-m", "live.data", *source, "--output", str(split)], cwd=ROOT, check=True
+            [sys.executable, "-m", "live.data", *source, "--clients", str(clients), "--output", str(split)],
+            cwd=ROOT, check=True
         )
         manifest = json.loads((split / "manifest.json").read_text())
 
@@ -265,6 +276,8 @@ def run(args, hosts, domain):
                     mode,
                     "--jobs",
                     str(args.jobs),
+                    "--clients",
+                    str(clients),
                     "--domain",
                     str(domain),
                     "--minutes",
@@ -288,7 +301,7 @@ def run(args, hosts, domain):
                 )
                 if any(errors) and not halted:
                     raise RuntimeError("; ".join(filter(None, errors)))
-                record = result(d, trial, alg, mode, args.jobs, manifest["dataset_id"], halted)
+                record = result(d, trial, alg, mode, args.jobs, manifest["dataset_id"], halted, clients=clients)
                 if rows and rows[0]["initial_model_sha256"] != record["initial_model_sha256"]:
                     raise ValueError("arms started with different model weights")
                 rows.append(record)
@@ -314,11 +327,13 @@ def run(args, hosts, domain):
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--inventory", type=Path, default=ROOT / "field" / "inventory.local.json")
+    p.add_argument("--clients", type=int, choices=(1, 4, 5),
+                   help="use the first N inventory boards (default: all configured boards)")
     p.add_argument("--study", default=datetime.datetime.now().strftime("fl-%Y%m%d-%H%M%S"))
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument("--hcrl", type=Path)
     group.add_argument("--example", action="store_true")
-    p.add_argument("--jobs", type=int, default=150)
+    p.add_argument("--jobs", type=int, help="jobs per arm (default: 160 with four boards; otherwise 150)")
     p.add_argument("--repeat", type=int, default=1)
     p.add_argument("--minutes", type=int, default=60, help="hard timeout per trial")
     return p
@@ -326,6 +341,6 @@ def parser():
 
 if __name__ == "__main__":
     args = parser().parse_args()
-    directory = run(args, *load_hosts(args.inventory))
+    directory = run(args, *load_hosts(args.inventory, args.clients))
     if json.loads((directory / "status.json").read_text())["status"] != "completed":
         sys.exit(2)

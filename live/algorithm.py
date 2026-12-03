@@ -1,4 +1,4 @@
-"""CPU learning endpoints for the five-board SCV-FL and synchronous FedAvg experiment."""
+"""CPU learning endpoints for SCV-FL and synchronous FedAvg."""
 
 from collections import deque
 import json
@@ -8,7 +8,7 @@ from time import perf_counter
 import numpy as np
 import torch
 
-from .data import B, C, F, N, SEED
+from .data import B, C, F, SEED
 from .vendor import model
 from .vendor.common import av3_peer_threshold, make_summary, per_class_f1
 from .vendor.local import local_train
@@ -111,7 +111,7 @@ class Server:
 
     def _summary(self, cid, declaration):
         if not (
-            0 <= cid < N
+            0 <= cid < len(self.sizes)
             and declaration["cid"] == cid
             and declaration["dataset_id"] == self.dataset_id
             and declaration["n_samples"] == self.sizes[cid]
@@ -253,12 +253,13 @@ class Server:
     def fedavg(self, updates):
         start = perf_counter()
         previous = self.version
-        if sorted(u["cid"] for u in updates) != list(range(N)) or any(
+        clients = len(self.sizes)
+        if sorted(u["cid"] for u in updates) != list(range(clients)) or any(
             u["source_version"] != previous for u in updates
         ):
-            raise ValueError("FedAvg expects all five clients training once on the same current version")
+            raise ValueError("FedAvg expects each active client once on the same current version")
         deltas = torch.stack([_weights(u["weights"]) - self.w for u in updates])
-        self.w = self.w + deltas.sum(0) / N
+        self.w = self.w + deltas.sum(0) / clients
         self.version += 1
         decisions = [
             dict(
@@ -276,7 +277,7 @@ class Server:
         return dict(
             previous_version=previous,
             version=self.version,
-            n_acc=N,
+            n_acc=clients,
             decisions=decisions,
             p2_seconds=0.0,
             p1_maintenance_seconds=0.0,

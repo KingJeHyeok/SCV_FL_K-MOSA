@@ -77,12 +77,13 @@ def main():
     p.add_argument("--algorithm", choices=["scvfl", "fedavg"])
     p.add_argument("--mode", choices=["unicast", "multicast"])
     p.add_argument("--jobs", type=int, default=150)
+    p.add_argument("--clients", type=int, choices=(1, 4, 5), default=5)
     p.add_argument("--domain", type=int, default=42)
     p.add_argument("--minutes", type=int, default=60)
     p.add_argument("--digest")
     p.add_argument("--server-data", type=Path)
     a = p.parse_args()
-    if not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", a.study) or a.cid not in range(-1, 5):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", a.study) or a.cid not in range(-1, a.clients):
         p.error("invalid study or board ID")
     base = Path("runs") / "endpoints" / a.study / ("server" if a.cid == -1 else "board" + str(a.cid))
     if a.action == "probe":
@@ -121,7 +122,7 @@ def main():
         "--algorithm",
         a.algorithm,
         "--clients",
-        "5",
+        str(a.clients),
         "--jobs",
         str(a.jobs),
         "--buffer-size",

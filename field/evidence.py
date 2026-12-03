@@ -1,4 +1,4 @@
-"""Cross-check DDS writes and training-job identities across the six endpoint logs."""
+"""Cross-check DDS writes and training-job identities across the participating endpoints."""
 
 import json
 
@@ -12,7 +12,7 @@ def ledger(directory):
             yield record
 
 
-def bridge_counts(directory, role, cid, trial, mode):
+def bridge_counts(directory, role, cid, trial, mode, clients=5):
     lines = [s for s in (directory / "bridge.log").read_text().splitlines() if s.startswith("BRIDGE_DONE ")]
     if len(lines) != 1:
         raise ValueError(f"missing or duplicate final DDS counters in {directory}")
@@ -22,7 +22,7 @@ def bridge_counts(directory, role, cid, trial, mode):
         cid,
         trial,
         mode,
-        5,
+        clients,
     ):
         raise ValueError("mixed DDS endpoint counters")
     return {
@@ -38,7 +38,7 @@ def bridge_counts(directory, role, cid, trial, mode):
     }
 
 
-def verify(directory, trial, algorithm, mode, jobs, partial=()):
+def verify(directory, trial, algorithm, mode, jobs, partial=(), clients=5):
     grants, models, uploads, received, decisions = {}, {}, {}, {}, {}
 
     def add(mapping, job, value):
@@ -51,7 +51,7 @@ def verify(directory, trial, algorithm, mode, jobs, partial=()):
         if kind == "grant_model":
             add(grants, e["job_id"], (e["cid"], e["source_version"], e["source_sha256"]))
         elif kind == "round_model":
-            if sorted(e["recipients"]) != list(range(5)):
+            if sorted(e["recipients"]) != list(range(clients)):
                 raise ValueError("incorrect FedAvg recipients")
             for cid in e["recipients"]:
                 add(grants, e["base_job_id"] + cid, (cid, e["source_version"], e["source_sha256"]))
@@ -59,8 +59,8 @@ def verify(directory, trial, algorithm, mode, jobs, partial=()):
             add(received, e["job_id"], (e["cid"], e["source_version"], e["sha256"]))
         elif kind in ("phase2", "fedavg_member"):
             add(decisions, e["job_id"], (e["cid"], e["accepted"]))
-    writes = bridge_counts(directory / "server", "server", -1, trial, mode)
-    requests = jobs // 5 if algorithm == "fedavg" else jobs
+    writes = bridge_counts(directory / "server", "server", -1, trial, mode, clients)
+    requests = jobs // clients if algorithm == "fedavg" else jobs
     expected_writes = requests if mode == "multicast" else jobs
     if (
         writes["model_writes"] != expected_writes
@@ -69,13 +69,13 @@ def verify(directory, trial, algorithm, mode, jobs, partial=()):
     ):
         raise ValueError("DDS model publication or upload count differs from plan")
     discarded = 0
-    for cid in range(5):
+    for cid in range(clients):
         d = directory / f"board{cid}"
         for e in ledger(d):
             if e["event"] in ("model_received", "update_sent"):
                 mapping = models if e["event"] == "model_received" else uploads
                 add(mapping, e["job_id"], (cid, e["source_version"], e["sha256"]))
-        counts = bridge_counts(d, "client", cid, trial, mode)
+        counts = bridge_counts(d, "client", cid, trial, mode, clients)
         trained = sum(v[0] == cid for v in models.values())
         other = jobs - trained if (mode, algorithm) == ("multicast", "scvfl") else 0
         if (

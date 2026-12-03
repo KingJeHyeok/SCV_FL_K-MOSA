@@ -1,4 +1,4 @@
-"""Prepare server test data and five private training shards from a verified HCRL NPZ."""
+"""Prepare a fixed five-way partition and stage the active prefix of board IDs."""
 
 import argparse
 import hashlib
@@ -14,6 +14,7 @@ from .vendor.common import dirichlet_partition
 SEED = 53
 N = 5
 B = 5
+BOARD_COUNTS = (1, 4, 5)
 C = 4
 F = 15
 HCRL_SHA256 = "6cb25dc34f0e113a28eceba4718e035d626d8a79210b84880e6a55b6b879bcb6"
@@ -31,7 +32,9 @@ def example():
     return arrays
 
 
-def prepare(source, dest, seed=SEED):
+def prepare(source, dest, seed=SEED, clients=N):
+    if clients not in BOARD_COUNTS:
+        raise ValueError("choose 1, 4 or 5 physical boards")
     if seed != SEED:
         raise ValueError("the live profile fixes seed 53")
     if dest.exists() or dest.is_symlink():
@@ -57,11 +60,13 @@ def prepare(source, dest, seed=SEED):
     dataset_id = hashlib.sha256(
         f"scv-live-v1/{source_hash}/{seed}/{N}/{B}/0.5/0.2/honest".encode()
     ).hexdigest()
+    if clients != N:
+        dataset_id = hashlib.sha256(f"{dataset_id}/first-{clients}".encode()).hexdigest()
     dest.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(dir=dest.parent, prefix=".shards-"))
     try:
         sizes = []
-        for cid, ids in enumerate(shards):
+        for cid, ids in enumerate(shards[:clients]):
             if len(ids) < 2:
                 ids = rng.choice(len(y), 2, replace=False)
             labels = C - 1 - y[ids] if cid == attacker else y[ids]
@@ -89,15 +94,17 @@ def prepare(source, dest, seed=SEED):
             dataset=kind,
             source_sha256=source_hash,
             seed=seed,
-            n_clients=N,
+            n_clients=clients,
+            partition_clients=N,
             buffer_size=B,
             alpha=0.5,
-            byzantine_fraction=0.2,
-            attacker=attacker,
-            attack=attack,
+            byzantine_fraction=int(attacker < clients) / clients,
+            attacker=attacker if attacker < clients else None,
+            attack=attack if attacker < clients else None,
             policy="HONEST",
             shard_sizes=sizes,
             n_train=len(y),
+            active_train_rows=sum(sizes),
             n_test=len(test_y),
         )
         manifest["artifact_sha256"] = {
@@ -118,8 +125,9 @@ def main():
     group.add_argument("--example", action="store_true", help="public synthetic smoke fixture")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=SEED, choices=[SEED])
+    parser.add_argument("--clients", type=int, choices=BOARD_COUNTS, default=N)
     args = parser.parse_args()
-    print(json.dumps(prepare(args.source, args.output, args.seed), indent=2))
+    print(json.dumps(prepare(args.source, args.output, args.seed, args.clients), indent=2))
 
 
 if __name__ == "__main__":
