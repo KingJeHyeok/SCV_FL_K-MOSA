@@ -238,9 +238,13 @@ def run(args, hosts, domain):
                 raise ValueError("hosts differ in " + key)
         if len({p["torch"].split("+")[0] for p in pre}) != 1:
             raise ValueError("hosts differ in PyTorch version")
-        for key in ("machine_id_hash", "ip"):
+        # Stock Jetson images share /etc/machine-id. Fast DDS drops unicast locators of peers
+        # with its own machine-id, so only the server's must differ; the NIC MAC identifies boards.
+        for key in ("nic_mac_hash", "ip"):
             if len({p[key] for p in pre}) != len(hosts):
                 raise ValueError("duplicate " + key + " in inventory")
+        if any(p["machine_id_hash"] == pre[0]["machine_id_hash"] for p in pre[1:]):
+            raise ValueError("a board shares the server's /etc/machine-id")
         split = out / "input"
         source = ["--example"] if args.example else ["--source", str(args.hcrl.resolve())]
         subprocess.run(

@@ -44,11 +44,15 @@ def probe(iface):
     if not mid:
         raise ValueError("missing /etc/machine-id")
     nic = Path("/sys/class/net") / iface
+    mac = read(nic / "address")
+    if not mac:
+        raise ValueError("missing MAC address of " + iface)
     return dict(
         commit=command("git", "rev-parse", "HEAD"),
         code_diff_sha256=code_diff_sha256,
         hostname=platform.node(),
         machine_id_hash=hashlib.sha256(mid.encode()).hexdigest(),
+        nic_mac_hash=hashlib.sha256(mac.encode()).hexdigest(),
         os_release=read("/etc/os-release"),
         kernel=platform.release(),
         arch=platform.machine(),
