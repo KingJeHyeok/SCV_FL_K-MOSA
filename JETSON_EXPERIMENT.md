@@ -34,11 +34,11 @@
 # C — 새 보드 추가 후 설치 확인
 .venv/bin/python field/run.py --clients 5 --example --jobs 10 --study jetson-5-check
 # D — HCRL 파일의 실제 경로로 바꿔 실행
-.venv/bin/python field/run.py --clients 5 --hcrl /path/to/hcrldedup_f15.npz \
+.venv/bin/python field/run.py --clients 5 --hcrl data/processed/hcrldedup_f15.npz \
   --jobs 150 --repeat 4 --study jetson-5-hcrl
 ```
 
-본 실험 입력은 전처리된 HCRL 파일 1개다. `sha256sum /path/to/hcrldedup_f15.npz` 결과가 `6cb25dc34f0e113a28eceba4718e035d626d8a79210b84880e6a55b6b879bcb6`와 일치해야 한다. 실험기는 파일과 장비별 샤드의 해시를 확인한다. `--jobs`는 두 알고리즘을 함께 비교할 수 있게 5와 보드 수의 공배수를 쓴다. 4대로 HCRL 예비 측정을 할 때도 같은 명령에서 `--clients 4 --jobs 20`과 새 연구명을 주면 된다.
+본 실험 입력은 전처리된 HCRL 파일 1개다. `sha256sum data/processed/hcrldedup_f15.npz` 결과가 `6cb25dc34f0e113a28eceba4718e035d626d8a79210b84880e6a55b6b879bcb6`와 일치해야 한다. 실험기는 파일과 장비별 샤드의 해시를 확인한다. `--jobs`는 두 알고리즘을 함께 비교할 수 있게 5와 보드 수의 공배수를 쓴다. 4대로 HCRL 예비 측정을 할 때도 같은 명령에서 `--clients 4 --jobs 20`과 새 연구명을 주면 된다.
 
 ## 현장 통과 기준
 

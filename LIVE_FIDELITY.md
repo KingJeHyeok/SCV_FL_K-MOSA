@@ -6,7 +6,7 @@ Run these commands from the project root on the machine that holds the data.
 
 ```sh
 # HCRL experiment
-python3 -m live.data --source /path/to/hcrldedup_f15.npz --output private-shards
+python3 -m live.data --source data/processed/hcrldedup_f15.npz --output private-shards
 
 # Synthetic installation check, using generated four-class samples
 python3 -m live.data --example --output smoke-shards

@@ -32,9 +32,9 @@ nano field/inventory.local.json
 | 입력 | 서버에 둘 파일 | 보드에 직접 복사할 파일 |
 |---|---|---|
 | 설치 점검 | 없음. `--example`이 4클래스 합성 데이터를 생성 | 없음 |
-| 논문 조건을 축소한 HCRL 측정 | `hcrldedup_f15.npz` 한 개 | 없음. 실행기가 SSH로 자기 샤드만 전송 |
+| 논문 조건을 축소한 HCRL 측정 | 저장소에 포함된 `data/processed/hcrldedup_f15.npz` | 없음. 실행기가 SSH로 자기 샤드만 전송 |
 
-HCRL 파일은 논문 전처리를 마친 **15개 특성, 학습 28,101건·시험 4,885건**의 NPZ입니다. 입력의 SHA-256은 `6cb25dc34f0e113a28eceba4718e035d626d8a79210b84880e6a55b6b879bcb6`입니다. 서버가 이를 확인해 샤드 5개를 한 번 생성하고 각 보드에서 복사본의 해시를 검증합니다. 시험 세트는 서버에 둡니다. 저장소 배포물은 소스와 합성 입력 생성기를 포함하며, 이 HCRL 파일은 실험자가 제공합니다. 이전 다운링크 재생용 모델 번들에는 보드 학습 샘플이 없어 이 입력을 대신할 수 없습니다. [분할·공격 배정 및 원본 엔진과의 대조](LIVE_FIDELITY.md)
+HCRL 파일은 논문 전처리를 마친 **15개 특성, 학습 28,101건·시험 4,885건**의 NPZ입니다. 입력의 SHA-256은 `6cb25dc34f0e113a28eceba4718e035d626d8a79210b84880e6a55b6b879bcb6`입니다. 서버가 이를 확인해 샤드 5개를 한 번 생성하고 각 보드에서 복사본의 해시를 검증합니다. 시험 세트는 서버에 둡니다. 전처리 파일은 저장소에 포함되어 있어 서버에서 `git pull`하면 함께 받습니다. 이전 다운링크 재생용 모델 번들에는 보드 학습 샘플이 없어 이 입력을 대신할 수 없습니다. [분할·공격 배정 및 원본 엔진과의 대조](LIVE_FIDELITY.md)
 
 ## 3. 서버에서 실행
 
@@ -44,10 +44,10 @@ HCRL 파일은 논문 전처리를 마친 **15개 특성, 학습 28,101건·시�
 .venv/bin/python field/run.py --example --jobs 10 --study switch-check-01
 ```
 
-HCRL 실측은 같은 위치에서 다음 **한 줄**입니다. 입력 경로를 실제 서버 경로로 바꾸세요.
+HCRL 실측은 같은 위치에서 다음 **한 줄**입니다. 저장소 루트에서 실행하세요.
 
 ```sh
-.venv/bin/python field/run.py --hcrl /path/to/hcrldedup_f15.npz --study hcrl-01
+.venv/bin/python field/run.py --hcrl data/processed/hcrldedup_f15.npz --study hcrl-01
 ```
 
 기본값은 조건당 학습 작업 150건, 조건당 1회입니다. 반복 측정하려면 새 이름에 `--repeat 3`을 추가합니다. 각 반복에서 네 조건을 순차 실행하며 짝수 번째 반복은 순서를 뒤집습니다. 세션을 겹치지 마세요. 한 장비가 느릴 경우 `--minutes`로 회차 전체 제한 시간(기본 60분)을 조정할 수 있습니다. 부팅·DDS 탐색과 학습 시작 전 데이터 배포는 학습 시간에서 제외됩니다.
@@ -88,4 +88,4 @@ SCV-FL의 차단 기간은 서버 모델 버전으로 셉니다. 실제 참여 �
 
 ### 한 Linux 호스트에서 전체 경로 시험
 
-설치 후 사용자·마운트·네트워크 네임스페이스를 허용하는 Linux에서 SSH 서버 실행 파일(`openssh-server`), iproute2, util-linux 및 bash를 사용할 수 있으면, 일반 사용자 계정으로 `bash tests/live_field.sh --example --jobs 10`을 실행할 수 있습니다. 실제 SSH와 Fast DDS, 네트워크 네임스페이스 6개를 사용해 같은 실행기의 네 조건을 검사합니다. 실제 HCRL 파일은 `--hcrl /path/to/hcrldedup_f15.npz`로 지정하면 됩니다. 생성된 수치는 네임스페이스 환경의 기능 시험 기록으로 해석합니다.
+설치 후 사용자·마운트·네트워크 네임스페이스를 허용하는 Linux에서 SSH 서버 실행 파일(`openssh-server`), iproute2, util-linux 및 bash를 사용할 수 있으면, 일반 사용자 계정으로 `bash tests/live_field.sh --example --jobs 10`을 실행할 수 있습니다. 실제 SSH와 Fast DDS, 네트워크 네임스페이스 6개를 사용해 같은 실행기의 네 조건을 검사합니다. 실제 HCRL 파일은 `--hcrl data/processed/hcrldedup_f15.npz`로 지정하면 됩니다. 생성된 수치는 네임스페이스 환경의 기능 시험 기록으로 해석합니다.

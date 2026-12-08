@@ -10,3 +10,4 @@ __pycache__/
 /.local/
 /field/inventory.local.json
 *.npz
+!/data/processed/hcrldedup_f15.npz

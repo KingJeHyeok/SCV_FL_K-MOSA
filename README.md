@@ -5,7 +5,7 @@
 현재 Jetson 4대와 추가할 1대로 실측할 때는 **[1대·4대·5대 현장 실험계획](JETSON_EXPERIMENT.md)**을 따릅니다. 장비별 설치와 SSH 목록 설정은 [현장 가이드](FIELD_GUIDE.md)에 있습니다. 서버에서 한 줄로 네 조건을 실행하고 결과표를 생성합니다.
 
 ```sh
-.venv/bin/python field/run.py --hcrl /path/to/hcrldedup_f15.npz --study hcrl-01
+.venv/bin/python field/run.py --hcrl data/processed/hcrldedup_f15.npz --study hcrl-01
 ```
 
 HCRL 파일 없이 설치를 확인하려면 `--hcrl …` 대신 `--example --jobs 10`을 사용합니다. [원래 알고리즘과의 대조](LIVE_FIDELITY.md) · [장비 설치](field/INSTALL.md)

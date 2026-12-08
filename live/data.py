@@ -121,7 +121,7 @@ def prepare(source, dest, seed=SEED, clients=N):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--source", type=Path, help="private canonical hcrldedup_f15.npz")
+    group.add_argument("--source", type=Path, help="preprocessed HCRL archive in data/processed/hcrldedup_f15.npz")
     group.add_argument("--example", action="store_true", help="public synthetic smoke fixture")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=SEED, choices=[SEED])
