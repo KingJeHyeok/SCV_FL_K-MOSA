@@ -1,0 +1,5 @@
+algorithm,seed,transport,policy,sessions,publications,client_verifications,publication_due_to_last_verified_p50_ms,publication_due_to_last_verified_p95_ms,publication_due_to_last_verified_max_ms,first_to_last_p50_ms,first_to_last_p95_ms,first_to_last_max_ms,publication_due_to_last_cache_visible_p50_ms,publication_due_to_last_cache_visible_p95_ms,publication_due_to_last_cache_visible_max_ms,cache_visible_first_to_last_p50_ms,cache_visible_first_to_last_p95_ms,cache_visible_first_to_last_max_ms
+scvfl,11,dds-mc,publish,3,543,16290,4.085,4.647,16.507,0.971,1.273,8.746,4.497,6.537,16.681,1.133,3.195,12.828
+scvfl,23,dds-mc,publish,3,543,16290,4.052,4.611,5.849,0.978,1.258,2.314,4.476,6.347,9.574,1.169,2.817,5.851
+scvfl,37,dds-mc,publish,3,543,16290,4.065,4.538,5.916,0.969,1.241,2.428,4.493,6.228,14.526,1.155,2.24,10.737
+scvfl,all,dds-mc,publish,9,1629,48870,4.067,4.599,16.507,0.973,1.264,8.746,4.488,6.422,16.681,1.154,2.817,12.828

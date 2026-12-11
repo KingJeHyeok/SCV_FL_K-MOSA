@@ -1,0 +1,21 @@
+{
+  "os": "Ubuntu 20.04.6 LTS",
+  "kernel": "5.15.0-139-generic",
+  "architecture": "x86_64",
+  "python": "3.8.10",
+  "cpu": "Intel(R) Core(TM) i9-10980XE CPU @ 3.00GHz",
+  "logical_cpus": 36,
+  "host_count": 1,
+  "network_namespaces": 31,
+  "mtu": 1500,
+  "code_commit": "b4100b297ba5ce79d84eb632f107bf748f3d97a4",
+  "sha256": {
+    "cachebench/node.py": "b0201d51e131cb32c3bd4f9e6101dc02f6831723156126d7fedc89450a4b2cdc",
+    "cachebench/tcp.py": "a61fdc738a3168f0969ffe6cbd9a7455a9ced1aef634afb83c45e50508462016",
+    "cachebench/workload.py": "2f39c0c76f80ba00e9789c95fd1d9986e1f89dca5c1c136b0b1c33ed41629e1b",
+    "cachebench/thesis_capture.py": "2b5f6ccb317265709922360bb261414c8b5f7a8a5ac932c8ca346f7dea5af598",
+    "cachebench/thesis_tools/setup_network.py": "08026671f53f0bd4e6108ff5ff37dc109747d5a778cd175341b58f957df3ed57",
+    "cachebench/thesis_tools/pcapcap.c": "9e9a896d8f3eaac348811e56e4d6b6fc9f7fcacd27879e63c2cd80b4cf8e9114",
+    "build/thesis_pcapcap": "b4cfe97dd3f0de57d26f7a975cddc745018d4d6ab05922a87c49c513a9b09921"
+  }
+}
