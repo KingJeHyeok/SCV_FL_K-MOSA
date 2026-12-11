@@ -53,6 +53,7 @@ class Ledger:
         self.sequence = 0
         self.start_ns = None
         self.before = None
+        self.workload = None
 
     def event(self, name, **data):
         self.sequence += 1
@@ -61,6 +62,20 @@ class Ledger:
         )
         self.stream.write(json.dumps(record, allow_nan=False, separators=(",", ":")) + "\n")
         self.stream.flush()
+
+    def capture_request(self, learner, recipients):
+        if self.workload:
+            offset_us = (time.monotonic_ns() - self.start_ns) // 1000
+            self.workload.request(learner.version, offset_us, recipients)
+
+    def finish_workload(self, status):
+        if self.workload and self.workload.plan["events"]:
+            self.workload.plan["provenance"].update(
+                outcome=status, grants=self.result["jobs_issued"],
+                aggregated_jobs=self.result["jobs_aggregated"],
+            )
+            self.workload.write(self.args.export_workload)
+            self.result["workload_id"] = self.workload.plan["bundle_id"]
 
     def nic(self):
         if not self.args.iface:
@@ -144,6 +159,8 @@ def aggregate(server, batch, ledger, fedavg=False):
     result = ledger.result
     record = server.fedavg(batch) if fedavg else server.aggregate(batch)
     end_ns = time.monotonic_ns()
+    if ledger.workload and server.version != record["previous_version"]:
+        ledger.workload.publish(server.version, (end_ns - ledger.start_ns) // 1000, server.weights)
     terminal = result["jobs_aggregated"] + len(batch) == ledger.args.jobs
     if terminal:
         ledger.end(end_ns)
@@ -191,6 +208,7 @@ def fedavg_rounds(link, args, server, ledger):
     for base in range(0, args.jobs, args.clients):
         source = dict(source_version=server.version, source_sha256=digest(server.weights))
         pending = {c: dict(job_id=base + c, **source) for c in range(args.clients)}
+        ledger.capture_request(server, pending)
         link.send(MODEL, ALL, dict(op="round_model", base_job_id=base, **source), server.weights)
         ledger.result["jobs_issued"] += args.clients
         ledger.event("round_model", base_job_id=base, recipients=list(pending), **source)
@@ -236,6 +254,7 @@ def asynchronous(link, args, server, ledger):
                 all(result["client_jobs"][str(c)] == z["jobs_trained"] for c, z in stopped.items()),
                 "client job count mismatch at incomplete stop",
             )
+            ledger.finish_workload("all_clients_blocked")
             raise IncompleteRun(reason)
         kind, cid, msg, blob = link.recv()
         if kind == UPDATE:
@@ -274,6 +293,7 @@ def asynchronous(link, args, server, ledger):
         source = dict(job_id=job_id, source_version=server.version, source_sha256=digest(server.weights))
         pending[cid] = dict(source, declaration=declaration)
         result["jobs_issued"] += 1
+        ledger.capture_request(server, [cid])
         link.send(MODEL, cid, dict(op="grant_model", request_id=request_id, **source), server.weights)
         ledger.event("grant_model", cid=cid, request_id=request_id, **source)
     require(not (asked or pending or batch), "session ended with outstanding work")
@@ -329,6 +349,15 @@ def server_run(link, args, learner, ledger):
             dict(cid=c, n_samples=z["n_samples"], attack=z.get("attack")) for c, z in sorted(hellos.items())
         ],
     )
+    if getattr(args, "export_workload", None):
+        from cachebench.workload import Recorder
+        ledger.workload = Recorder(
+            args.algorithm, args.clients,
+            "live server CLOCK_MONOTONIC microseconds from training start; model send call and completed aggregate",
+            dict(implementation="live.session", seed=args.seed, dataset_id=learner.dataset_id,
+                 jobs_planned=args.jobs, buffer_size=args.buffer_size, training_transport=args.mode),
+        )
+        ledger.workload.publish(learner.version, 0, learner.weights)
     ledger.begin()
     send_controls(link, args, "start")
     barrier(link, args, "started", args.timeout)
@@ -356,6 +385,7 @@ def server_run(link, args, learner, ledger):
         seconds=result["final_eval_seconds"],
         **result["final_metrics"],
     )
+    ledger.finish_workload("completed")
 
 
 def client_run(link, args, learner, ledger):
@@ -469,6 +499,8 @@ def arguments():
     ap.add_argument("--bridge", type=Path, default=Path("build/live_bridge"))
     ap.add_argument("--cid", type=int, default=-1)
     ap.add_argument("--iface")
+    ap.add_argument("--export-workload", type=Path, metavar="NEW_BUNDLE_DIR",
+                    help="server only: save all model publications and timed requests for replay")
     ap.add_argument("--timeout", type=float, default=120)
     ap.add_argument("--ready-timeout", type=float, default=300)
     args = ap.parse_args()
@@ -486,6 +518,10 @@ def arguments():
         not args.iface or args.iface in (".", "..") or Path(args.iface).name != args.iface
     ):
         ap.error("invalid interface name")
+    if args.export_workload is not None and (
+        args.role != "server" or args.export_workload.exists() or args.export_workload.is_symlink()
+    ):
+        ap.error("--export-workload requires a new server-side output directory")
     return args
 
 

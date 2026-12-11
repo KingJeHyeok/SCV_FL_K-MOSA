@@ -37,7 +37,7 @@ def probe(iface):
     if "not found" in linked:
         raise ValueError(linked)
     diff = subprocess.check_output(
-        ["git", "diff", "HEAD", "--", "CMakeLists.txt", "field", "src", "live", "tools/nic_window.py"]
+        ["git", "diff", "HEAD", "--", "CMakeLists.txt", "field", "cachebench", "src", "live", "tools/nic_window.py"]
     )
     code_diff_sha256 = hashlib.sha256(diff).hexdigest() if diff else None
     mid = read("/etc/machine-id")
@@ -86,6 +86,7 @@ def main():
     p.add_argument("--minutes", type=int, default=60)
     p.add_argument("--digest")
     p.add_argument("--server-data", type=Path)
+    p.add_argument("--export-workload", type=Path)
     a = p.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", a.study) or a.cid not in range(-1, a.clients):
         p.error("invalid study or board ID")
@@ -154,6 +155,10 @@ def main():
         "--timeout",
         "300",
     ]
+    if a.export_workload:
+        if role != "server":
+            p.error("only a server can export a training workload")
+        cmd.extend(["--export-workload", str(a.export_workload)])
     if a.cid >= 0:
         cmd.extend(["--cid", str(a.cid)])
     wrapped = [sys.executable, "tools/nic_window.py", a.iface, str(trial / "nic.json"), "--"] + cmd

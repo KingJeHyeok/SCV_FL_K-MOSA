@@ -73,4 +73,9 @@ open(d+"/inventory.json","w").write(json.dumps(inv))
 PY
 echo "$dir"
 sleep .5
-ip netns exec server unshare -m bash -c 'mount --bind "$1" /etc/machine-id; shift; exec "$@"' _ "$dir/mid-0" .venv/bin/python field/run.py --inventory "$dir/inventory.json" "$@"
+entry=field/run.py
+if [[ ${1:-} == --cachebench ]]; then
+    entry=cachebench/compare.py
+    shift
+fi
+ip netns exec server unshare -m bash -c 'mount --bind "$1" /etc/machine-id; shift; exec "$@"' _ "$dir/mid-0" .venv/bin/python "$entry" --inventory "$dir/inventory.json" "$@"

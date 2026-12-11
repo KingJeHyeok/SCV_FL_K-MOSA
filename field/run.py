@@ -30,8 +30,8 @@ class Host:
     def label(self):
         return "server" if self.cid == -1 else "board" + str(self.cid)
 
-    def argv(self, endpoint):
-        args = [self.python, "field/endpoint.py", *endpoint]
+    def argv(self, endpoint, program="field/endpoint.py"):
+        args = [self.python, program, *endpoint]
         if self.ssh is None:
             return args
         remote = "cd " + shlex.quote(self.repo) + " && exec " + shlex.join(args)
@@ -290,6 +290,8 @@ def run(args, hosts, domain):
 
                 def launch(h):
                     extra = ["--server-data", str(split)] if h.cid == -1 else []
+                    if h.cid == -1 and args.export_workloads and rep == 0 and mode == "unicast":
+                        extra.extend(["--export-workload", str(out/"workloads"/alg)])
                     try:
                         h.call("run", args.study, common + extra, timeout=args.minutes * 60 + 45)
                     except Exception as exc:
@@ -338,6 +340,8 @@ def parser():
     group.add_argument("--hcrl", type=Path)
     group.add_argument("--example", action="store_true")
     p.add_argument("--jobs", type=int, help="jobs per arm (default: 160 with four boards; otherwise 150)")
+    p.add_argument("--export-workloads", action="store_true",
+                   help="save the first unicast source run for each algorithm under STUDY/workloads")
     p.add_argument("--repeat", type=int, default=1)
     p.add_argument("--minutes", type=int, default=60, help="hard timeout per trial")
     return p

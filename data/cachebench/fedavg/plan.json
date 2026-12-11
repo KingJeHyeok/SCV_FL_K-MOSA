@@ -1,0 +1,537 @@
+{
+  "format": "scv-downlink-1",
+  "algorithm": "fedavg",
+  "clients": 5,
+  "timing_origin": "live server CLOCK_MONOTONIC microseconds from training start; model send call and completed aggregate",
+  "provenance": {
+    "implementation": "live.session",
+    "seed": 53,
+    "dataset_id": "41022adba3b6ecf816c93cdf942f5d4b8a5ddde7a8c3e4551c28e83a2cb514dc",
+    "jobs_planned": 150,
+    "buffer_size": 5,
+    "training_transport": "multicast",
+    "outcome": "completed",
+    "grants": 150,
+    "aggregated_jobs": 150
+  },
+  "publications": [
+    {
+      "version": 0,
+      "offset_us": 0,
+      "sha256": "e4427be673630e3626e81a8571787b5f021323be81d7c324a493327957316c0b"
+    },
+    {
+      "version": 1,
+      "offset_us": 500385,
+      "sha256": "c2cf6fa4778322ddbf338306476406247cb1564d6f5a1377d2c2de5a577c060b"
+    },
+    {
+      "version": 2,
+      "offset_us": 529499,
+      "sha256": "af2ba83235042c6127962f69b3271e57aaf6828fab98e88e27f2b5063dcd5e40"
+    },
+    {
+      "version": 3,
+      "offset_us": 559169,
+      "sha256": "42fc3dd96aaf80e3b2d256ff597acb5f6d4a1502d3c11952d392eb8dc6db464e"
+    },
+    {
+      "version": 4,
+      "offset_us": 580898,
+      "sha256": "6783bb7f39c21578b2427ec2930aa915fc4ed2349392d63ce46d14e03f82703e"
+    },
+    {
+      "version": 5,
+      "offset_us": 606372,
+      "sha256": "b223383628047e8e9aa4222ef9a2d1f40db30bf7eea724eb922aac0fce54b54e"
+    },
+    {
+      "version": 6,
+      "offset_us": 629257,
+      "sha256": "f8e00c4d0f890274abf543a9ea038e10f6f879b1ef6eadea27966dd77ee03c5a"
+    },
+    {
+      "version": 7,
+      "offset_us": 650956,
+      "sha256": "fd7277c4cb91484f37fcafc193f74270243ad0c7ff5e37405bc0e44f8f89fe38"
+    },
+    {
+      "version": 8,
+      "offset_us": 672804,
+      "sha256": "b1880960f638b9e46e7f6ab737b22cb06b9b57ac1047284fb68c7cc54a142af6"
+    },
+    {
+      "version": 9,
+      "offset_us": 696176,
+      "sha256": "62aa556f479c17ccb7ee3ae7e796aeadde918650e1d4858c1f18b9fce5dac70f"
+    },
+    {
+      "version": 10,
+      "offset_us": 716848,
+      "sha256": "ef8b43b632856208167df0e21bda17eb63500bdb4d7e461d133211e354bf48bf"
+    },
+    {
+      "version": 11,
+      "offset_us": 737381,
+      "sha256": "900eb6b875d32b70610d4c19d531e1c9642411b8ca9026fd093b5768e3ce4480"
+    },
+    {
+      "version": 12,
+      "offset_us": 772720,
+      "sha256": "d09489f38e5ad87c31e25b9a7d6989283b8e8f8b7c67ca39f01d176afc154011"
+    },
+    {
+      "version": 13,
+      "offset_us": 798918,
+      "sha256": "d1142d8178f20b75f2c7a2f6c3afc99315a65f3b0f5a86a9739c40ff379460bf"
+    },
+    {
+      "version": 14,
+      "offset_us": 820998,
+      "sha256": "f1a16fdcf25187a7025a18fb88f4c9707970097d7dbb7a2e2f4735bf8cd33332"
+    },
+    {
+      "version": 15,
+      "offset_us": 841147,
+      "sha256": "125ec799c34de1cd5cf7ab635adfd594ffc08cba0cf155109c8a48c975bfb622"
+    },
+    {
+      "version": 16,
+      "offset_us": 861371,
+      "sha256": "1abc6b0a0badb86c1cda2840c2c5855f1123327351898cd4d43f85349f8ee741"
+    },
+    {
+      "version": 17,
+      "offset_us": 881535,
+      "sha256": "889c011db1203c6131609d16ced1fb1272eb120c92c43de67966b31eeb0bc13a"
+    },
+    {
+      "version": 18,
+      "offset_us": 914165,
+      "sha256": "19d3d90b5a133c3fad00e1bb63cecc3bfc18f610955a8fbd64f92434aab9cf7c"
+    },
+    {
+      "version": 19,
+      "offset_us": 947446,
+      "sha256": "dbbb3600a66c4c173bf592395aa6125efb92eb1f687846627aa7142c8debeb92"
+    },
+    {
+      "version": 20,
+      "offset_us": 970262,
+      "sha256": "d66e53c42a913e9c14e4c60ce3377c9644a4da88950fe70ae4a67ac7aa5782a7"
+    },
+    {
+      "version": 21,
+      "offset_us": 1000837,
+      "sha256": "ce255f3d2df5edb11e6582e774436edd1c1063bedd30b483daf1a04433335c75"
+    },
+    {
+      "version": 22,
+      "offset_us": 1031952,
+      "sha256": "72700aaaed6292dc355225a6ad14ae2cc3192600ac5b56c5e3373c8637ec69d9"
+    },
+    {
+      "version": 23,
+      "offset_us": 1063263,
+      "sha256": "d19f08df31d286b193209e8d9eb628b253b524a75e4793a84779bd063c64f925"
+    },
+    {
+      "version": 24,
+      "offset_us": 1092010,
+      "sha256": "e937a282901be60925322f743f36ec32e0021f2d3029154a589eab916848214c"
+    },
+    {
+      "version": 25,
+      "offset_us": 1115400,
+      "sha256": "7a0577d1c54e7865df69c9bc3a8397b9575c3d89c49e9601186a21bc9790ba09"
+    },
+    {
+      "version": 26,
+      "offset_us": 1157964,
+      "sha256": "8d9ce3290dd36796b939a28e24e891448f7d34a71c5040f2a2be4010549d2057"
+    },
+    {
+      "version": 27,
+      "offset_us": 1189554,
+      "sha256": "3987e1a6673fa530f759672cb3f6a86bfb010140c4362ae7d774ca149fe35171"
+    },
+    {
+      "version": 28,
+      "offset_us": 1219448,
+      "sha256": "4d270da6207991ee942d82b901f3a3d838bfb16255840f20464c2e14a428823d"
+    },
+    {
+      "version": 29,
+      "offset_us": 1253192,
+      "sha256": "4425d4facadf32bd5c35b93a561fc2a83f87d1e42d096581cb94cd502ab2b1e0"
+    },
+    {
+      "version": 30,
+      "offset_us": 1279808,
+      "sha256": "2b51dca602394b0d405457866e91b2b4b6f284e257a034f7a4afdd57cb5bb24c"
+    }
+  ],
+  "events": [
+    {
+      "event_id": 0,
+      "version": 0,
+      "offset_us": 5037,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 1,
+      "version": 1,
+      "offset_us": 500702,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 2,
+      "version": 2,
+      "offset_us": 530220,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 3,
+      "version": 3,
+      "offset_us": 559418,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 4,
+      "version": 4,
+      "offset_us": 581975,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 5,
+      "version": 5,
+      "offset_us": 606649,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 6,
+      "version": 6,
+      "offset_us": 630023,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 7,
+      "version": 7,
+      "offset_us": 651640,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 8,
+      "version": 8,
+      "offset_us": 673524,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 9,
+      "version": 9,
+      "offset_us": 696448,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 10,
+      "version": 10,
+      "offset_us": 717135,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 11,
+      "version": 11,
+      "offset_us": 738067,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 12,
+      "version": 12,
+      "offset_us": 773029,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 13,
+      "version": 13,
+      "offset_us": 799181,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 14,
+      "version": 14,
+      "offset_us": 821272,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 15,
+      "version": 15,
+      "offset_us": 841413,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 16,
+      "version": 16,
+      "offset_us": 861675,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 17,
+      "version": 17,
+      "offset_us": 881829,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 18,
+      "version": 18,
+      "offset_us": 914618,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 19,
+      "version": 19,
+      "offset_us": 948168,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 20,
+      "version": 20,
+      "offset_us": 970518,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 21,
+      "version": 21,
+      "offset_us": 1001208,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 22,
+      "version": 22,
+      "offset_us": 1032549,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 23,
+      "version": 23,
+      "offset_us": 1063595,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 24,
+      "version": 24,
+      "offset_us": 1092333,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 25,
+      "version": 25,
+      "offset_us": 1125389,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 26,
+      "version": 26,
+      "offset_us": 1158620,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 27,
+      "version": 27,
+      "offset_us": 1190469,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 28,
+      "version": 28,
+      "offset_us": 1220257,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "event_id": 29,
+      "version": 29,
+      "offset_us": 1253601,
+      "recipients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "bundle_id": "0a65b5d98e3e4622d0e284e4a63a2a203990846c2d012183f99f9c66a314478d"
+}
