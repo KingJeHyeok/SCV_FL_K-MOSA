@@ -106,10 +106,31 @@ def nic_range(iface, before, after):
     return dict(iface=iface, ifindex=before[0], start_ns=before[2], end_ns=after[2], **delta)
 
 
+def local_clock_identity():
+    # Independent time namespaces can share the same kernel boot ID and use different offsets.
+    boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+    offsets = Path("/proc/self/timens_offsets")
+    mono_offset = [0, 0]
+    if offsets.exists():
+        mono = next(
+            line.split() for line in offsets.read_text().splitlines() if line.startswith("monotonic ")
+        )
+        mono_offset = [int(x) for x in mono[1:]]
+    return dict(clock="CLOCK_MONOTONIC", boot_id=boot, offset=mono_offset)
+
+
+def write_timing(path, columns, rows):
+    with path.open("x", newline="", encoding="utf-8") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(columns)
+        writer.writerows(rows)
+
+
 class Endpoint:
     def __init__(self, args, plan, link):
         self.args, self.plan, self.link = args, plan, link
         self.fingerprint = plan.bundle["bundle_id"]
+        self.local_clock = local_clock_identity() if args.local_timing else None
         self.before = None
         self.tx = Counter()
         self.rx = Counter()
@@ -158,7 +179,8 @@ class Endpoint:
                     and meta["session"] == self.args.session
                     and meta["transport"] == self.args.transport
                     and meta["policy"] == self.args.policy
-                    and meta["cid"] == cid,
+                    and meta["cid"] == cid
+                    and meta.get("local_clock") == self.local_clock,
                     f"client {cid} replay settings differ",
                 )
             seen.add(cid)
@@ -171,6 +193,8 @@ def grant_meta(eid, cid, version, sha, op):
 def client(ep):
     args, plan = ep.args, ep.plan
     cid = args.cid
+    local_clock = getattr(ep, "local_clock", None)
+    model_timing, job_timing = [], []
     wanted = {eid: (v, origin) for (eid, c), (v, origin) in plan.jobs.items() if c == cid}
     expected_models = plan.models[cid]
     ep.send(
@@ -178,6 +202,7 @@ def client(ep):
         cid,
         dict(
             op="ready",
+            **({"local_clock": local_clock} if local_clock else {}),
             fingerprint=ep.fingerprint,
             session=args.session,
             transport=args.transport,
@@ -202,7 +227,12 @@ def client(ep):
         blob = buffers[origin]
         actual = digest(blob)
         require(len(blob) == MODEL_BYTES and actual == versions[version], "wrong model at grant fulfillment")
-        ep.send(CLIENT_CONTROL, cid, grant_meta(eid, cid, version, actual, "ack"))
+        ack = grant_meta(eid, cid, version, actual, "ack")
+        if local_clock:
+            ready_ns = time.monotonic_ns()
+        ep.send(CLIENT_CONTROL, cid, ack)
+        if local_clock:
+            job_timing.append((eid, cid, version, actual, origin, ready_ns))
         completed.add(eid)
         if args.policy == "none":
             del buffers[origin]
@@ -240,6 +270,17 @@ def client(ep):
             require(drained and not waiting, "premature stop or unresolved grants")
             nic = ep.end_window()
             ep.send(CLIENT_CONTROL, cid, dict(op="stopped"))
+            if local_clock:
+                write_timing(
+                    args.out / "local_models.csv",
+                    ("model_send_id", "cid", "version", "sha256", "verified_ns"),
+                    model_timing,
+                )
+                write_timing(
+                    args.out / "local_jobs.csv",
+                    ("event_id", "cid", "version", "sha256", "model_send_id", "ready_ns"),
+                    job_timing,
+                )
             return dict(
                 jobs_expected=len(wanted),
                 jobs_verified=len(completed),
@@ -261,6 +302,8 @@ def client(ep):
                 and digest(blob) == versions[version],
                 "model registry mismatch",
             )
+            if local_clock:
+                model_timing.append((eid, cid, version, versions[version], time.monotonic_ns()))
             seen_models.add(eid)
             buffers[eid] = blob
             for grant_id in waiting.pop(eid, []):
@@ -448,6 +491,11 @@ def arguments():
     p.add_argument("--domain", type=int, default=42)
     p.add_argument("--bridge", type=Path, default=Path("build/live_bridge"))
     p.add_argument("--iface")
+    p.add_argument(
+        "--local-timing",
+        action="store_true",
+        help="Record client model verification and job readiness on a shared Linux monotonic clock",
+    )
     p.add_argument("--timeout", type=float, default=120)
     p.add_argument("--ready-timeout", type=float, default=300)
     args = p.parse_args()
@@ -496,6 +544,8 @@ def main():
                 link = Link(args)
             link.ready(args.ready_timeout)
             ep = Endpoint(args, plan, link)
+            if ep.local_clock:
+                result["local_clock"] = ep.local_clock
             result.update((server if args.role == "server" else client)(ep))
             closing, link = link, None
             closing.close(successful=True)
