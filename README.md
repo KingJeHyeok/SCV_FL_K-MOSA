@@ -12,7 +12,9 @@ HCRL 파일 없이 설치를 확인하려면 `--hcrl …` 대신 `--example --jo
 
 ## TCP 캐시와 DDS 멀티캐스트 비교
 
-동일한 학습 기록에서 TCP 직접 연결·TCP 릴레이·Fast DDS의 모델 전달 비용과 지연을 비교합니다. 저장소에 포함된 FedAvg·SCV-FL 입력으로 서버에서 실행할 수 있습니다. [조건표와 실행 명령](CACHE_COMPARISON.md) · [60회 실측 결과](results/cache-comparison/README.md)
+논문 6.6절의 본 비교는 서버 1대와 클라이언트 30개를 한 호스트에 구성하고, 원본 학습 기록 네 개를 재생합니다. [30개 클라이언트 실험 방법](THESIS30.md) · [6.6.3 성능표](results/thesis30/RESULTS.md)
+
+5개 클라이언트 보조 실험에서는 동일한 학습 기록에서 TCP 직접 연결·TCP 릴레이·Fast DDS의 모델 전달 비용과 지연을 비교합니다. 저장소에 포함된 FedAvg·SCV-FL 입력으로 서버에서 실행할 수 있습니다. [조건표와 실행 명령](CACHE_COMPARISON.md) · [60회 실측 결과](results/cache-comparison/README.md)
 
 ## 기존 모델 배포 기록 재생
 
