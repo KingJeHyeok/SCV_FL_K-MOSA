@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import fcntl
 import json
 from pathlib import Path
 import random
@@ -155,6 +156,15 @@ def session(args):
 def series(args):
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
+    with (out/".study.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError(f"study already running at {out}") from None
+        run_cells(args, out)
+
+
+def run_cells(args, out):
     binary = args.binary.resolve()
     ensure(binary.is_file(), "compile pcapcap first")
     order = []
@@ -170,8 +180,12 @@ def series(args):
             run = out/f"{cell}-a{i}"
             status = run/"status.json"
             if run.exists():
-                if status.exists() and json.loads(status.read_text())["valid"]:
-                    break
+                if status.exists():
+                    if json.loads(status.read_text())["valid"]:
+                        break
+                else:
+                    write_json(status, dict(trace=trace, arm=arm, rep=rep, attempt=i, valid=False,
+                                            returncode=None, reason="interrupted before verification"))
                 continue
             run.mkdir()
             print(run.name, flush=True)
