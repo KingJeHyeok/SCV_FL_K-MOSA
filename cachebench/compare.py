@@ -139,7 +139,7 @@ def run(args):
         for algorithm in ("fedavg", "scvfl"):
             source = (args.inputs / algorithm).resolve()
             bundle = load_bundle(source, load_models=True)
-            if (bundle["algorithm"], bundle["clients"]) != (algorithm, len(hosts)):
+            if (bundle["algorithm"], bundle["clients"]) != (algorithm, len(hosts) - 1):
                 raise ValueError("bundle algorithm or client count differs from the field experiment")
             expected_jobs = sum(len(e["recipients"]) for e in bundle["events"])
             plan = (source / "plan.json").read_bytes()
